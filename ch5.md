@@ -182,7 +182,7 @@ Specifically, it's a prompt engineering technique where you give some examples o
 ![In-Context learning Diagram](InContextlearning.png)  
 Since LLMs are great at pattern recognition, providing these example tool calls helps them follow the structure of the tool call we had in mind.
 
-### Supervised Fine-tuning
+### Supervised Fine-tuning (SFT)
 
 A great alternative to in context learning is to train the model using supervised fine tuning (SFT) to distill knowledge and capabilities on tool calling into the model itself. 
 An interesting technique to explore SFT for tool calling is **Toolformer**, a model trained to decide which APIs to call and how.
@@ -193,4 +193,39 @@ The [ token tells the LLM that it should start selecting the tool and generate t
 ![Toolformer generates tool selection and argument diagram](ToolFormer->.png)
 The -> token tells the LLM that it can now completely stop generating tokens if a user of an automated system executes the selected tool. The output of the tool is added to the previously generated tokens, along with the ] token.
 ![Tool is excuted and the output is returned diagram](ToolFormer].png)
-the token ] tells the LLM that the tool has been executed and the tool call, along with the output, is now part of the previously generated tokens. 
+The token ] tells the LLM that the tool has been executed and the tool call, along with the output, is now part of the previously generated tokens. 
+The input/output of this process is therefore as follows:
+- Input: "What is 5.1 times 7.3?"
+- Output: "5.1*7.3 is[Calculator(5.1*7.3)->37.23]The answer is 37.23"
+
+### Reinforcement Learning (RL)
+
+In the context of RL for tool usage, tool-learning is often integrated into the thinking process of modeld that support advanced reasoning. This is called **Tool-Integrated Reasoning (TIR)**, which involves incorporating tools into the resoning traces of an LLM.
+
+#### ToolIRL
+
+This framework differentiates between stages of thinking, tool calling and answering the query, the developers used the `<thinking></thinking>`,`<tool_call></tool_call>`, and `<answer></answer>` tokens, respectively.
+Two rewards are defined to enable tool usage:
+- Correctness: Is a tool called correctly?
+- Format: Is the appropriate format used?
+
+#### Search-R1
+
+In this framework, the LLM learns to generate one or more search queries during step-by-step reasoning autonomously. The framework starts with specifying how the model should interleave reasoning with the search engine. The prompt template is tructured into three parts. First, the reasoning traces are created with `<think></think>`tokens, then the search engine calling function with`<search></search>`where the output is reintgrated with `<information></information>`, and finally, the answer through `<answer></answer>`tokens.
+
+#### TinyAgent with native tool-calling capabilities
+
+Most inference engines make use of a standardized format in describing tools, namely JSON. We can use JSON to describe a tool and pass it to the LLM for it to use. 
+Refer to `toolcall.py`.
+Ollama handles various things, but two stand out. First, it communicates to the LLm which tools exist. Second it converts the LLM tool call to this parsed output. 
+The Gemma 4 E4B's chat template uses several special tokens to parse the input and output of the model.
+![Gemma4:E4B Chat template diagram](Gemma4e4bChattemplate.png)
+To define a given tool, such as the multiply function we covered, it expects the format as shown below:
+![Gemma4:E4B tool declaration diagram](Gemma4e4bToolDeclaration.png)
+Under the hood, inference engines convert the JSON schema we used in tool_schama to whatever LLM expects. 
+
+We now explore how we can use the native tool-calling cpabilities of an LLM and use them in our TinyAgent. The following needs to be implemented:
+- Creating a tool_to_schema function: to convert a Python function to an OpenAI-compatible JSON format.
+- Creating the NativeTool class: A variant of Tools that creates and parses tool calls.
+
+
