@@ -38,7 +38,7 @@ for _ in range(10):
     "a Roman numeral string to an integer. The function should:" \
     "1. Handle standard Roman numerals from 1 to 3999." \
     "2. Correctly handle subtractive notation (e.g. IV=4, IX=9, XL=40, XC=90, CD=900)" \
-    "3. Return 0 for invalid inputs (empty string, non-Roman characters or invalid patterns like III or VV)" \
+    "3. Return 0 for invalid inputs (empty string, non-Roman characters or invalid patterns like IIII or VV)" \
     "Give only the function definition, no explanantion or markdown formatting."
 
     # Generate response

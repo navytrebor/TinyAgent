@@ -1,6 +1,6 @@
 # Reasoning large Language Models
 
-Reasoning in LLMs attempts to mimic human thinking by generating thoghts through tokens before giving a final answer.
+Reasoning in LLMs attempts to mimic human thinking by generating thoughts through tokens before giving a final answer.
 Reasoning is critical in AI agents because it allows them to plan out behavior, decide which actions to take, and reflect on the actions they have have taken. 
 
 ## The paradigm shift from Train-Time Compute to Test-Time Compute
@@ -12,12 +12,12 @@ To improve the performance of LLMs during pre-training, developers used to focus
 2. Increasing the dataset size (number of tokens)
 3. Increasing compute (number of floating-point operations per seconds [FLOPS])
 
-This combination of factors is called Train-Time Compute.
+This combination of factors is called Train-Time Compute. Train-time compute means a focus on increasing pre-training and post-training resources, and little attention is spent on inference. This generally applies to non-resoning LLMs.
 
 In contrast, test-time compute focuses more on scaling inference instead of pre-training and post-training.
 Scaling inference generally applies to reasoning LLMs and allows them to "think longer" during inference.
 
-The underlying idea is that the more tokens you generate, the better the resulting performance will be. 
+The underlying idea is that the more ("thinking") tokens you generate, the better the resulting performance will be. 
 
 To sum up, train-time compute focuses on scaling resources (e.g. data and compute) spent during pre-training and post-training, while test-time compute focuses on scaling resources (e.g. compute) spent during inference.
 
@@ -26,14 +26,14 @@ To sum up, train-time compute focuses on scaling resources (e.g. data and comput
 Jared Kaplan found that a model's performance improves predictably as you increase compute, dataset size, and parameters, but with diminishing returns.
 Findings also showed that models we often undertrained and that for a fixed compute budget, it's better to use a smaller model and train it on much more data.
 
-A post by OpenAi detailed that increasing test-time compute might affect performance the same as increasing train-time compute. They defined the train-time compute as more reinforcement learning (RL), and the test-time compute as more time spent thinking.
+A post by OpenAi (https://openai.com/de-DE/index/learning-to-reason-with-llms/) detailed that increasing test-time compute might affect performance the same as increasing train-time compute. They defined the train-time compute as more reinforcement learning (RL), and the test-time compute as more time spent thinking.
 
 Research in scaling laws for test-time compute all point to the significant benefit of scaling test-time compute. As a result, a paradigm shift happened in 2024 and 2025 toward reasoning models that focus on using more test-time compute.
 
 ### Categories of Test-Time Compute
 
 #### Search against verifiers
-It is a set of techniques that evolve around sampling many answers and/or reasoning traces. Selecting the best answer is done through some form of reward model (RM or verifier), a model that scores the quality of the given answer and/or reasoning trace.
+It is a set of techniques that revolve around sampling many answers and/or reasoning traces. Selecting the best answer is done through some form of reward model (RM or verifier), a model that scores the quality of the given answer and/or reasoning trace.
 
 #### Modifying proposal distribution
 It involves tuning or prompting the model in such a way that it outputs improved reasoning steps. 
@@ -61,6 +61,7 @@ It tends to focus on the processes that lead to an outome, i.e. on the reasoning
 We saw previously that non-reasoning LLMs were assumed to be able to output reasoning traces (thoughts). How are these non-reasoning LLMs able to output reasoning traces?
 
 Prompt engineering plays a vital role in this process, with a technique called **Chain of Thought (CoT)**. This is one of the first techniques to elicit reasoning in LLMs that were not trained for reasoning tasks.
+CoT prompting requires the model to explain its reasoning process by specifying that in the prompt. By demonstrating the desired reasoning, it increases the likehood that the LLM will replicate it.
 
 ```python
 llm = LLM(model="gemma3.12b",temperature=1)
@@ -93,7 +94,7 @@ The scorer is typically referred to as the **reward model (RM)**, also called **
 
 Search against verifiers typically consists of three steps.
 
-1. Sampling multiple resoning processes and/or answers
+1. Sampling multiple reasoning processes and/or answers
 2. A reward model (verifier) scores the generated output
 3. The best answer based on the generated scores is chosen
 
@@ -147,7 +148,7 @@ Additionally, the authors controlled test-time compute in two ways:
 
 ### Reinforcement Learning
 
-#### Reasoning eith DeepSeek-R1-Zero
+#### Reasoning with DeepSeek-R1-Zero
 In their training procedure, the authors used a custom system prompt that outlined how the LLM should respond. To do so, the thinking stage was enclosed with `<think>` and `</think>` while the following answer was enclosed with `<answer>`and `</answer>`. 
 ![System prompt used to train DeepSeek-R1 zero diagram](systemPrompDeepSeekR1-Zero.png)
 
@@ -179,10 +180,10 @@ In step 4, this dataset of 800,000 samples was used to perform supervised fine-t
 Finally in step 5, reinforcement learning was done on the first version of DeepSeek-R1 so it could develop its own reasoning traces instead of mimicking them from the data. 
 ![Final version of DeepSeek-R1 diagram](DeepSeekR1-2.png)
 
-### Native Resoning
+### Native Reasoning
 
 How do you use reasoning when the model has learned to reason? This is done via the **chat template**.
-The Gemma 4E4B model use in its chat template, among others, the following special tokens:
+The Gemma 4 E4B model use in its chat template, among others, the following special tokens:
 ```
 - <bos>: Signals the beginning of the sequence
 - <|turn>system: The start of a system prompt.
@@ -245,8 +246,8 @@ Typically, this involves reducing the length of the reasoning trace. The most st
 Compared to Chain-of-Thought, Chain-of-Draft generates shorter reasoning traces with less verbosity while having similar performance.
 The balance between minimizing verbosity and keeping the accuracy of reasoning traces is difficult to maintain in Chain-of-Draft. 
 
-### Resoning in Latent Space
+### Reasoning in Latent Space
 
-An upcoming take on reasoning is to make the xplicit Chain-of-Thought of LLMs internal via latent space reasoning. Here, the explicit Chain-of-Thought steps are replaced by hidden representations. 
+An upcoming take on reasoning is to make the explicit Chain-of-Thought of LLMs internal via latent space reasoning. Here, the explicit Chain-of-Thought steps are replaced by hidden representations. 
 
 
