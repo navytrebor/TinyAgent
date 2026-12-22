@@ -1,6 +1,9 @@
+# Large Language Models
+
 **System prompts** The party that deploys the model needs a way to describe the expected behavior of the model in
 a way that takes precedence over the end user ask of the model.
---> priviledged input that shapes the model behavior before the model sees a single token from the user.
+--> **priviledged input that shapes the model behavior before the model sees a single token from the user.**
+system prompts let developers customize behavior without touching the underlying model. Refer to the **OpenAI Harmony format**: (https://github.com/openai/harmony) 
 
 A vital component of an agent harness is to enable easy debugging of what is happening.
 
@@ -30,14 +33,14 @@ Post-training helps polish these model behaviors.
 The first step of post-taining is called **supervised fine-tuning (SFT)**. 
 The update rule is almost the same as for pre-training. The key difference is that while prompt tokens are
 included in the input context, they are excluded from the loss computation so that the model is trained only on the
-response token.
+response tokens.
 
 ## Post-training: reinforcement learning
 
 Evaluate the quality of a model-generated response and update the model's weights based on that quality score, called
 a **reward**.
 
-One of the commonest used RL method is **Reinforcement learning from Human Feedback (RLHF)**.
+One of the commonest used RL method is **Reinforcement learning from Human Feedback (RLHF)**, which relies on preference scores collected from humans or specialized models called **reward models**, themselves often being LLMs as well.
 
 The RLHF objective is to update the model to increase the likehood of generating output like the preferred response
 and decrease the likehood of generating output like the rejected response.
@@ -99,22 +102,23 @@ number of smaller, more specialized networks. This architecture is called a **mi
 ### The Transformer block: an overview of self-attention
 
 Self-attention attends to the most relevant previous tokens in the sequence. It learns that relevance from the training process. It enriches the information encoded in the input vector with information from the most relevant previous tokens in the sequence. it does this by taking two steps:
-1. it scores the relevance of the previous tokens
-2. it proceeds to a step of combining the relevant information into the token we are processing
+1. It scores the relevance of the previous tokens
+2. It proceeds to a step of combining the relevant information into the token we are processing
 
 # Deeper dive into Large Language Models
 
 ## How self-attention works
 
 Going into the attention calculation are a collection of vectors: the vector for the current positions and the vectors for the previous positions.
-The input vectors are multiplied by 3 projection matrices: 
+The input vectors are multiplied by 3 projection matrices that resulted from the training process:
+
 1. query projection matrix
 2. key projection matrix
 3. value projection matrix
 
 The results are matrices called queries, keys and values matrices.
 
-The first step of self-attention involves multiplying the query for the token currently being processed by the key vectors associated with all the input tokens. This results in a relevance score for each vector.
+The first step of self-attention involves **multiplying the query for the token currently being processed** by the key vectors associated with all the input tokens. This results in a relevance score for each vector.
 
 After deciding the relevance values, self-attention then proceeds to combine information from these tokens, weighted by how relevant they are, and merge them into the vector of the current token.
 
@@ -138,7 +142,7 @@ DeepSeek-R1.
 MLA is a variant of Multi-head Attention, which maintains separate Q, K and V projection matrices for each attention head, producing different Q, K and V matrices per head. MLA uses low-rank joint compression of the keys and values to
 reduce the KV cache during inference. At its core, it compresses the keys and values into a smaller latent representation that is cached in place of the full K and V. 
 
-MLA first compresses the input embeddings into lower-dimansional representations called the latent Q and latent KV. These representations are significantly smaller than the full Q and KV. Positional information via Rotary Position Embedding (RoPE) is appled to a decoupled component of the latent Q, since latent Q is recomputed at every step. RoPE is not applied to latent K, because the cached K would then need to be recomputed at every step, breaking the benefit of caching.
+MLA first compresses the input embeddings into lower-dimansional representations called the latent Q and latent KV. These representations are significantly smaller than the full Q and KV. Positional information via Rotary Position Embedding (RoPE) is applied to a decoupled component of the latent Q, since latent Q is recomputed at every step. RoPE is not applied to latent K, because the cached K would then need to be recomputed at every step, breaking the benefit of caching.
 
 ![MLA-diagram](MLA.png)
 
@@ -149,7 +153,7 @@ This new attention mechanism, **DeepSeek Sparse Attention (DSA)** is instantiate
 module to more efficiently select the tokens to attend to. It has two components:
 1. The **lightning indexer** determines how relevant each preceding token is to the current query. For that, it
 uses the Q/K values that both have RoPE (Rotary Position Embedding) applied to them. Likewise it takes in a scalar weight
-paramter w that helps the lightning indexer to make better decisions about which tokens to select for the full attention
+parameter w that helps the lightning indexer to make better decisions about which tokens to select for the full attention
 mechanism.
 2. A **Top-K selector**. The output of the lightning indexer is scores fed to the Top-K selector, which in turn retrieves only
 the KV entries that correspond to the the Top-K index scores. 
@@ -173,7 +177,7 @@ A **sparse model**, in contrast, may deploy several feed-forward neural networks
 Each FFNN in a sparse model is typically referred to as an "expert" because, during training; each "expert" learns different information and may specialize in the processing of certain tokens. These experts actually specialize in 
 fine-grained information such as verbs versus numbers rather than learning each a different domain.
 
-To choose a subsert oof experts during inference, we make use of the router (gate network). This is a small feed-forward
+To choose a subset of experts during inference, we make use of the router (gate network). This is a small feed-forward
 neural network trained to choose an expert for a given token. The router with the experts make up the MoE layer.
 ![Dense vs Sparse Model](DenseSparseModel.png)
 

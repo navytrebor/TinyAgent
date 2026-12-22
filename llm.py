@@ -34,6 +34,8 @@ class LLM:
     )-> Response:
         """Generate a response from the LLM given a list of messages"""
         #Build the request body
+        #Refer to the OpenAI Chat Completions API documentation for the request format
+        #https://docs.ollama.com/api/openai-chat-completions
         body = {
             "model":self.model,
             "messages":messages,
