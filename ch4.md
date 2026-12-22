@@ -20,6 +20,7 @@ Three forms of long-term memory.
 - Procedural memory involves remembering patterns of how to do things. For agents, this can be information hidden in its parameters or the system prompt that persists across calls.
 
 We also consider the type of memory that the model already has, **parametric memory**. 
+![Types of Memory Diagram](TypesOfmemory.png)
 
 ## Short-Term Memory
 
@@ -53,7 +54,7 @@ agent_with_memory.memory.get_messages()
 ````
 Most LLMs have a limited context window, which is the number of tokens that the LLM can process. This counts both the input and the output tokens.
 
-If the conversation history gets too large, it will not fit within the context window. This might cut the answer short or even prevent the LLM fromprocessing the prompt at all.
+If the conversation history gets too large, it will not fit within the context window. This might cut the answer short or even prevent the LLM from processing the prompt at all.
 
 As a result, we cannot always put the entire conversation history into the prompt of the LLM. Instead, there are several techniques to provide the conversation history without filling up the context window.
 
@@ -71,7 +72,7 @@ Stacking summaries is not the only method of summarization. Instead of adding a 
 
 ## Long-term Memory
 
-The usefulness of long-term memory is not limited to conversation history but may also include proprietary ot external knowledge. 
+The usefulness of long-term memory is not limited to conversation history but may also include proprietary to external knowledge. 
 Long-term memory typically involves maintaining one or more external databases that can be queried to extract additional information. This can contain information about previous traces or states of the agent (episodic memory) or information unrelated to agent's behavior about the context of your application instead (semantic memory), like an organization's documents.
 
 ### Retrieval-Augmented Generation
@@ -87,7 +88,7 @@ In step 1, the user's query is embedded using the same model that was used for e
 In step 2, the embedded query is compared to the external database, and the most relevant items in the database to the query is extracted.
 In step 3, the relevant items and the user's query are combined into the prompt. This step is meant to provide the model with context for the generation step. Essentially, you tell the LLM that you have contextual information that it can use to derive its answer. 
 In step 4, the augmented prompt is used by the model to generate the output. 
-RAG is often used to minimize hallucination.
+RAG is often used to minimize hallucination, which refers to the tendency of LLMs to confidently produce an answer that is actually incorrect.
 ![RAG pipeline diagram](RAGPipeline.png)
 
 ```python
@@ -163,7 +164,7 @@ Although RAG minimizes the context that you have to pass to the model, there is 
 
 ### MemoryBank
 
-***MemoryBank** is a mechanism that allows LLMs ti recall relevant memories as a long-term mechanism (external database) rather than short-term mechanism (conversation history).
+***MemoryBank** is a mechanism that allows LLMs to recall relevant memories as a long-term mechanism (external database) rather than short-term mechanism (conversation history).
 Its experiences through conversations are stored in a separate database that allows the LLM to retrieve the relevant memories. What sets it apart from regular RAG is that this memory is continuously updated to selectively preserve memory through an updating system.
 
 These forms of memories can be used to create the MemoryBank:
@@ -195,7 +196,7 @@ Zettelkasten approaches note-taking as having three imprtant components:
 In the context of agents, each note contains the following information and can be considered a piece of memory:
 - the original interaction with the environment (i.e., one turn)
 - the timestamp of the interaction
-- LLM-generated keywords that captur key concepts
+- LLM-generated keywords that capture key concepts
 - LLM-generated tags to categorize the interaction
 - LLM-generated contextual description
 ![A-MEM embeddings of notes Diagram](A-MEMNotesEmbedding.png)
@@ -215,7 +216,7 @@ It is largely an architectural problem that needs to be solved with lots of movi
 ### Context engineering for Multi-agent systems
 
 What makes context engineering especially difficult in multi-agent systems is that not only the context of the main agents needs to be carefully managed, so do the contexts of all other agents in the system. Moreover, the interaction between agents is also part of the shared context between those respective agents.
-To manage thos complex network of contexts, smaller agents can be used to handle some of the context. By using a smaller agent with a smaller LLM for specific tasks, part of the context can be handled separately. These smaller / specialized agents can work on smaller and more manageable tasks, have clear responsibilities and are easier to test and debug.
+To manage those complex network of contexts, smaller agents can be used to handle some of the context. By using a smaller agent with a smaller LLM for specific tasks, part of the context can be handled separately. These smaller / specialized agents can work on smaller and more manageable tasks, have clear responsibilities and are easier to test and debug.
 
 ### Optimizing the context
 
@@ -236,7 +237,7 @@ A common technique to use for documents, is **Maximal Marginal Relevance (MMR)**
 
 #### Context ordering
 
-The order of the context is vital to the performance of the agent. Resaerch found that LLMs have a tendency to pay more attention to the beginning and end of a prompt.
+The order of the context is vital to the performance of the agent. Research found that LLMs have a tendency to pay more attention to the beginning and end of a prompt.
 
 ### Context as the Specification
 
