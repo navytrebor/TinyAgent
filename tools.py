@@ -26,6 +26,7 @@ def tool_to_schema(function:Callable)->dict:
             required.append(name)
 
     # Fill schema
+    # standardized OpenAI-style tool schema
     schema = {
         "type":"function",
         "function":{
@@ -130,4 +131,46 @@ class Tools:
             response.content = response.tool_call.get("kwargs","")
             return True
         return False
+
+class NativeTools(Tools):
+    """Tool registry using native function calling"""
+
+    @property
+    def schemas(self)-> list[dict]:
+        """return tool functions for native function calling"""
+        return [tool_to_schema(tool['function']) for tool in self.registry.values()]
+
+    @property
+    def prompt(self)->str:
+        """Empty because we do not need a prompt for native tool calling"""
+        return ""
+
+    def parse(self, response:Response)->Response:
+        """Parse a tool call"""
+        # If there is no tool call, return the response as is
+        if not response.tool_call:
+            return response
+
+       # Extract the tool name an agruments from the call
+        args = response.tool_call["function"]["arguments"]
+        if isinstance(args,str):
+            args = json.loads(args)
+        tool_call = {"tool":response.tool_call["function"]["name"],
+                     "kwargs":args}
+        
+        # Add the parsed tool call to the response
+        return Response(content=response.content,
+                        reasoning=response.reasoning,
+                        tool_call=tool_call,
+                        metadata=response.metadata)
+
+    def observation(self, result:str)->tuple[str,str]:
+        """Native tool results use the 'tool' role"""
+        return "tool",str(result)
+
+    def is_done(self, response:Response)->bool:
+        """No tool call means the `TinyAgent` is done"""
+        return not response.tool_call
     
+        
+       
